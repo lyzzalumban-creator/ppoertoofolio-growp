@@ -79,7 +79,7 @@ export function render() {
     </header>
     <section class="card d-main">
       <div class="d-value">${pos ? money(pos.value) : '–'}</div>
-      <div class="d-day">${pos ? (Number.isFinite(pos.dayPct) ? `<span class="pill ${tone(pos.dayPct)}">${arrow(pos.dayPct)}${pct(pos.dayPct)}</span><span class="muted">hari ini</span>` : '<span class="muted">Hari ini: belum ada pembanding</span>') : '<span class="chip-wait">Menunggu harga</span><span class="muted">Robot mengambil harga 4 kali sehari.</span>'}</div>
+      <div class="d-day">${pos ? (Number.isFinite(pos.dayPct) ? `<span class="pill ${tone(pos.dayPct)}">${arrow(pos.dayPct)}${pct(pos.dayPct)}</span><span class="muted">hari ini</span>` : '<span class="muted">Hari ini: belum ada pembanding</span>') : '<span class="chip-wait">Menunggu harga</span><span class="muted">Robot mengambil harga tiap jam.</span>'}</div>
       ${cash ? '' : `<div id="ahead" class="chart-head" aria-live="off"></div><div id="achart" class="chart-box"></div><div class="seg seg-ranges" id="aranges" role="group" aria-label="Rentang waktu grafik harga">${rangesHtml(state.arange)}</div>`}
     </section>
     <div class="acts" role="group" aria-label="Tindakan">

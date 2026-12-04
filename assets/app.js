@@ -35,7 +35,7 @@ function renderHeader() {
     : L ? `Data per ${longDate(L.date)}` : state.assets.length ? 'Menunggu harga pertama' : 'Belum ada aset';
   $('demo-tag').hidden = !state.demo;
   if (state.demo) $('subtitle').textContent = 'Data contoh 1 tahun, tidak disimpan';
-  $('subtitle').classList.toggle('stale', !state.demo && Number.isFinite(at) && age > 12 * 3_600_000); // jadwal 6 jam: lewat 12 jam = ada yang macet
+  $('subtitle').classList.toggle('stale', !state.demo && Number.isFinite(at) && age > 3 * 3_600_000); // robot tiap jam: lewat 3 jam = minimal 2 run terlewat, ada yang macet
   const btn = $('privacy');
   const label = state.hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal';
   btn.setAttribute('aria-pressed', String(state.hidden));

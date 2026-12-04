@@ -1,6 +1,6 @@
 # Lumbung
 
-Dasbor pribadi yang menggabungkan semua portofolio investasimu (saham IDX, saham AS, kripto, reksa dana, kas) plus catatan trading emas di satu halaman. Aset diisi **lewat web**, data disimpan di **Google Sheet-mu sendiri**, dan harga diperbarui **4 kali sehari** (01.30, 07.30, 13.30, dan 19.30 WIB).
+Dasbor pribadi yang menggabungkan semua portofolio investasimu (saham IDX, saham AS, kripto, reksa dana, kas) plus catatan trading emas di satu halaman. Aset diisi **lewat web**, data disimpan di **Google Sheet-mu sendiri**, dan harga diperbarui robot **tiap jam** (menit ke-30).
 
 ```
 Web: dasbor, tambah/ubah aset, jual-beli ──┐
@@ -21,7 +21,7 @@ Robot harian (GitHub Actions) ─────────────┘
    - `APPS_SCRIPT_TOKEN`: kata sandi yang sama dengan `TOKEN`
    - (opsional) `COINGECKO_API_KEY`: demo key CoinGecko gratis, untuk batas request lebih longgar
 6. **Aktifkan GitHub Pages:** *Settings → Pages → Deploy from branch →* `main`, folder `/ (root)`. Workflow terjadwal GitHub hanya berjalan dari branch default, jadi pastikan semua file ini sudah ada di `main`.
-7. **Pakai:** buka situsmu, tempel URL dan kata sandi (sekali per perangkat), lalu tambah asetmu lewat tombol **+** (di tengah menu bawah; di desktop tombol **Tambah**). Lalu tab *Actions → Update harga harian → Run workflow*. Sesudah itu jalan sendiri 4 kali sehari.
+7. **Pakai:** buka situsmu, tempel URL dan kata sandi (sekali per perangkat), lalu tambah asetmu lewat tombol **+** (di tengah menu bawah; di desktop tombol **Tambah**). Lalu tab *Actions → Update harga harian → Run workflow*. Sesudah itu jalan sendiri tiap jam.
 
 Aset yang kamu tambah langsung tampil di daftar. Kas dan aset `manual` langsung terhitung; saham dan kripto bertanda **Menunggu harga** sampai update harga berikutnya (maksimal 6 jam, atau langsung bila kamu menekan *Run workflow*). Mengubah jumlah, membeli, dan menjual langsung terhitung dengan harga terakhir yang diketahui.
 
@@ -91,7 +91,7 @@ Di halaman aset, **Jual** mencatat penjualan: isi jumlah (atau *Jual semua*), ha
 - Kata sandi hanya dikirim ke `script.google.com` (halaman menolak URL lain) dan disimpan di browser perangkat itu saja. Di perangkat bersama, tekan **Keluar**.
 - Jangan bagikan Google Sheet-nya. Yang punya akses ke Sheet melihat semua datamu.
 - **Log GitHub Actions di repo publik bisa dibaca siapa pun yang punya akun GitHub.** Karena itu robot di sana **tidak mencetak** kode saham, bobot, untung/rugi, nominal, maupun tanggal beli; yang tampil hanya status dan jumlah ("2 aset, tersimpan"). Sebagai jaring pengaman, kode, nama, dan ID CoinGecko asetmu didaftarkan ke fitur penyamaran GitHub (`::add-mask::` → `***`), dan pesan error memakai **nomor aset** (urutan di tab `Aset`, mis. `#2 idx`) alih-alih kodenya. Kode 1–2 huruf (mis. `F`) tidak bisa didaftarkan ke GitHub karena akan mengaburkan huruf lain; untuknya robot menyamarkan sendiri. Di komputermu sendiri (`npm run update:dry`) log tetap lengkap.
-- **Jadwal otomatis bisa dimatikan GitHub:** di repo publik, bila **60 hari tanpa aktivitas** (commit), GitHub menonaktifkan workflow terjadwal. Kamu mendapat email, dan cukup mengaktifkannya lagi di tab Actions. Dasbor menampilkan "diperbarui … (N jam lalu)" dan warnanya berubah bila lebih dari 12 jam, jadi mudah terlihat bila jadwalnya berhenti.
+- **Jadwal otomatis bisa dimatikan GitHub:** di repo publik, bila **60 hari tanpa aktivitas** (commit), GitHub menonaktifkan workflow terjadwal. Kamu mendapat email, dan cukup mengaktifkannya lagi di tab Actions. Dasbor menampilkan "diperbarui … (N jam lalu)" dan warnanya berubah bila lebih dari 3 jam, jadi mudah terlihat bila jadwalnya berhenti.
 - **Nominal tersembunyi secara bawaan** pada kunjungan pertama di sebuah browser; ketuk ikon mata di pojok kanan atas untuk menampilkannya (pilihanmu diingat di browser itu). Ini hanya kosmetik, misalnya bila ada orang melihat layarmu: datanya tetap ada di halaman. Mini-grafik di kartu aset hanya menampilkan bentuknya, tanpa angka. Jumlah unit dan rupiah di Aktivitas ikut disamarkan.
 - **Halaman Analisis** (Kinerja, Alokasi, Risiko, Riwayat) menghitung return bulanan, return tertimbang waktu, penurunan, volatilitas, dan konsentrasi dari perubahan harga harian, jadi menambah atau menjual aset tidak terbaca sebagai untung/rugi. Hampir semuanya dalam persen, jadi tetap tampil saat nominal disembunyikan.
 - **Menu bawah** berisi Beranda, Analisis, tombol **+**, Aktivitas, dan Profil (di desktop menjadi bilah atas). **Tema** (Otomatis/Terang/Gelap) diatur di halaman Profil. Target nilai disimpan di browser perangkat itu saja.
@@ -104,7 +104,7 @@ Di halaman aset, **Jual** mencatat penjualan: isi jumlah (atau *Jual semua*), ha
 | Saham IDX, saham AS, kurs USD/IDR | Yahoo Finance (cadangan: Stooq untuk saham AS & kurs) | Endpoint tidak resmi tanpa kontrak; bisa berubah atau menolak IP cloud. Cadangan Stooq belum teruji ke server aslinya |
 | Kripto | CoinGecko (cadangan: Yahoo `BTC-USD` × kurs) | CoinGecko memberi harga rupiah langsung tetapi bisa membalas 429 (kena batas request); skrip menunggu sesuai `Retry-After`, lalu pindah ke Yahoo. Koin yang simbol Yahoo-nya bukan `<SIMBOL>-USD` bisa diatur lewat field `yahoo` |
 
-- **4 kali sehari:** 07.30 WIB menangkap penutupan bursa AS dan kripto pagi, 19.30 WIB menangkap penutupan IDX (tutup sekitar 16.00 WIB), sedangkan 13.30 dan 01.30 memberi pembaruan di tengah sesi. Selama bursa buka, angka yang tampil adalah **harga terakhir**, bukan penutupan. Satu tanggal tetap satu snapshot: run berikutnya di hari yang sama menimpanya, jadi riwayat tidak membengkak. Jadwal GitHub bisa terlambat beberapa menit.
+- **Tiap jam (menit ke-30):** selama jam bursa IDX dan AS harganya ikut bergerak, kripto sepanjang hari. Angka yang tampil adalah **harga terakhir** dari Yahoo/CoinGecko saat robot jalan (bisa tertunda dari sumbernya), bukan penutupan; aset yang baru dibeli menunggu run berikutnya (paling lama sekitar satu jam). Satu tanggal tetap satu snapshot: run berikutnya di hari yang sama menimpanya, jadi riwayat tidak membengkak. Jadwal GitHub bisa terlambat beberapa menit.
 - Bila satu harga gagal diambil, dipakai harga terakhir dan baris ditandai **harga lama**. Bila belum pernah ada harganya (mis. salah ketik simbol), proses **dibatalkan** dan tidak menulis apa pun, supaya total tidak diam-diam salah. Workflow gagal sehingga GitHub memberi tahumu.
 - "Hari ini" dihitung dari **pergerakan harga**, bukan selisih total, jadi setoran atau penarikan dana tidak terbaca sebagai untung/rugi.
 - Untung/rugi aset dolar memakai kurs hari ini untuk modal, kecuali kamu mengisi `costIdr`.

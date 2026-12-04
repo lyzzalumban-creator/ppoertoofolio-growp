@@ -1,7 +1,7 @@
 # Lumbung: pegangan untuk sesi kerja
 
 Dasbor portofolio investasi **pribadi** bernama **Lumbung**. HTML/CSS/JS murni, **tanpa framework, tanpa build, tanpa library eksternal**.
-Data ada di Google Sheet milik pengguna (lewat Apps Script); harga diambil robot GitHub Actions 4 kali sehari.
+Data ada di Google Sheet milik pengguna (lewat Apps Script); harga diambil robot GitHub Actions tiap jam.
 Repo ini **publik**, jadi tidak boleh ada data pribadi di dalamnya (kode, URL, kata sandi, nominal).
 
 ## Arsitektur dan berkas
@@ -28,7 +28,7 @@ Robot (scripts/update.mjs) ┘
 | `scripts/update.mjs`, `scripts/lib/*` | Robot: baca aset, ambil harga (Yahoo, CoinGecko), riwayat mundur dari `buyDate`, simpan snapshot |
 | `scripts/lib/privacy.mjs` | Menjaga log Actions bebas data pribadi |
 | `scripts/web-version.mjs` | `npm run versi`: memberi `?v=<hash>` pada semua JS/CSS di `index.html` (import map) agar HP tidak mencampur berkas lama dan baru. **Jalankan setiap kali mengubah berkas web**; `test/version.test.mjs` gagal bila lupa |
-| `.github/workflows/daily-update.yml` | Jadwal 01.30, 07.30, 13.30, 19.30 WIB |
+| `.github/workflows/daily-update.yml` | Jadwal tiap jam, menit ke-30 (pilihan pengguna Des 2026; dulu 4× sehari) |
 | `test/` | Tes unit (`npm test`) dan tes browser (`npm run test:e2e`) |
 
 Situs di-deploy GitHub Pages **langsung dari branch default** (`ccr-a48c8f74-yrr8qi`). Pekerjaan sesi masuk lewat PR ke branch itu bila pengguna memintanya.
@@ -77,7 +77,7 @@ Keputusan desain yang sudah diambil (desain ulang Nov 2026 mengacu **Stocketa**,
 - **Aktivitas** punya dua bagian (sub-menu rute `#/aktivitas/jual-beli` dan `#/aktivitas/trading`; menu bawah tetap 5 item): *Jual-beli* (kartu statistik `.wg`: label + pil arah, angka besar, mini-grafik melengkung bergradasi dari jumlah berjalan; kartu ringkasan Beranda sengaja tidak memakainya; total keuntungan terealisasi, tahun ini WIB, jumlah transaksi, daftar per bulan termasuk baris Tukar) dan *Trading emas* (total profit dolar, bulan ini, win rate, menang/kalah, grafik batang profit per bulan, daftar trade). Ketuk baris untuk rincian dan "Hapus catatan" (saldo kas tidak ikut berubah). Nominal tersembunyi: batang tanpa angka.
 - **Analisis** (sub-menu berupa tautan rute): *Kinerja* (return tertimbang waktu, penurunan terdalam, bulan terbaik/terburuk, kalender return bulanan, untung/rugi per aset), *Alokasi* (Kas dan Diinvestasikan terpisah; 3 aset terbesar dan "setara N aset" **di luar kas**; per jenis, tidak menaut), *Bulanan* (grafik batang return per bulan, 12 bln atau semua, plus daftar bulan dengan rupiah = jumlah `dayPnl` bulan itu dan persen; nominal tersembunyi = hanya persen), *Risiko* (volatilitas setahun dari `dayPct` dengan 365 hari, penurunan saat ini, hari terbaik/terburuk; butuh ≥ 14 hari), *Riwayat* (tabel harian, 30 per halaman). Kalender return bulanan lama digantikan *Bulanan*. Menjual tidak terbaca sebagai untung/rugi (TWR dari harga).
 - **Profil**: saklar sembunyikan nominal (bawaan tersembunyi; sama dengan ikon mata di header), tema, target, status data (jumlah aset, hari riwayat, transaksi, versi Apps Script), Muat ulang, Tambah aset, Tentang, Keluar. Bisa dibuka walau data gagal.
-- Tetap: kerangka pemuatan; subjudul "Diperbarui … (N jam lalu)" kuning bila lebih dari 12 jam; tombol muat ulang berupa ikon di header (`aria-busy` saat memuat).
+- Tetap: kerangka pemuatan; subjudul "Diperbarui … (N jam lalu)" kuning bila lebih dari 3 jam (robot tiap jam); tombol muat ulang berupa ikon di header (`aria-busy` saat memuat).
 
 Referensi metrik (dari rekaman layar aplikasi pelacak lain milik pengguna, Nov 2026; angka di video adalah data pribadi, jangan disalin ke repo/chat). Menu aplikasi itu: Dashboard, Analytics (Overview, Diversification, Dividends, Growth, Metrics), Calendar, Portfolio (Holdings, Transactions, Corporate actions), Profile. Metrik yang dianggap penting dan statusnya di Lumbung:
 - Sudah ada: nilai total, total untung/rugi (nominal dan %), perubahan harian, grafik nilai dengan rentang waktu dan garis modal, grafik harga per aset, alokasi per jenis dan konsentrasi, return bulanan, kinerja per aset, TWR, penurunan terdalam dan saat ini, volatilitas, hari terbaik/terburuk, riwayat harian, urutan naik hari ini, peringatan konsentrasi, target nilai, pencarian aset, **jual-beli dan keuntungan terealisasi**.

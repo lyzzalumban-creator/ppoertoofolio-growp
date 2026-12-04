@@ -881,6 +881,9 @@ const AH = (key) => `#/aset/${encodeURIComponent(key)}`; // alamat halaman satu 
     ['G1 ada jam pembaruan', {}, { text: /^Diperbarui 23 Nov, 13\.30 WIB \(.+[\s ]lalu\)$/, stale: null }],
     ['G2 jam pembaruan sudah 3 hari -> bertanda basi', { at: '2026-11-20T06:30:00Z' }, { text: /^Diperbarui 20 Nov, 13\.30 WIB \(\d+[\s ]hari[\s ]lalu\)$/, stale: true }],
     ['G3 snapshot lama tanpa jam -> tampil data per tanggal, tidak bertanda basi', { at: null }, { text: /^Data per 23 Nov 2026$/, stale: false }],
+    // Robot tiap jam: lewat 3 jam (2 run terlewat) baru bertanda basi.
+    ['G3b 2 jam lalu -> belum basi', { at: new Date(Date.now() - 2 * 3_600_000 - 60_000).toISOString() }, { text: /\(2[\s ]jam[\s ]lalu\)$/, stale: false }],
+    ['G3c 4 jam lalu -> bertanda basi', { at: new Date(Date.now() - 4 * 3_600_000 - 60_000).toISOString() }, { text: /\(4[\s ]jam[\s ]lalu\)$/, stale: true }],
   ]) {
     const { ctx, page, fake } = await newPage({ seedOpts });
     await openDash(page, fake);
@@ -893,7 +896,7 @@ const AH = (key) => `#/aset/${encodeURIComponent(key)}`; // alamat halaman satu 
       check('G4 halaman aset: harga terakhir bertanggal ("per 23 Nov 2026"), bukan "penutupan"', /Harga terakhir\s*Rp\s[\d.]+\s*per 23 Nov 2026/i.test(await page.locator('#detail .stats').innerText()) && !/[Pp]enutupan/.test(await page.locator('#detail').innerText()));
       await nav(page, 'profil');
       const about = await page.locator('#v-profil .prose').innerText();
-      check('G5 Profil > Tentang menyebut 4 kali sehari dan bukan "sekali sehari"', /4 kali sehari/.test(about) && !/sekali sehari/.test(about));
+      check('G5 Profil > Tentang menyebut robot tiap jam, bukan jadwal lama', /tiap jam/.test(about) && !/(4|sekali) kali sehari|sekali sehari/.test(about));
     }
     await ctx.close();
   }

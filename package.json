@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Dasbor portofolio investasi pribadi: data di Google Sheet (lewat Apps Script), harga diperbarui sekali sehari.",
+  "description": "Dasbor portofolio investasi pribadi: data di Google Sheet (lewat Apps Script), harga diperbarui robot tiap jam.",
   "engines": {
     "node": ">=22"
   },
